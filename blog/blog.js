@@ -301,16 +301,19 @@ if (document.querySelectorAll('code.language-graphviz').length > 0) {
 if (document.querySelectorAll('code.language-mermaid').length > 0) {
   var script = document.createElement("script")
   script.src = '/blog/mermaid.min.js'
-  script.onload = function(){
+  script.onload = async function(){
+    mermaid.initialize({ startOnLoad: false });
     var i = 0;
-    Array.from(document.querySelectorAll('code.language-mermaid')).forEach(elt => {
-      var graphDefinition = elt.innerText;
-      var insertSvg = function(svgCode, bindFunctions){
-        elt.innerHTML = svgCode;
-      };
-      var graph = mermaid.mermaidAPI.render('graphMermaid'+i, graphDefinition, insertSvg);
+    for (const elt of document.querySelectorAll('code.language-mermaid')) {
+      try {
+        const { svg, bindFunctions } = await mermaid.render('graphMermaid' + i, elt.textContent);
+        elt.innerHTML = svg;
+        bindFunctions?.(elt);
+      } catch (err) {
+        console.error('Erreur Mermaid, diagramme ' + i, err);
+      }
       i = i + 1;
-    });
+    }
   }
   document.head.appendChild(script)
 }
