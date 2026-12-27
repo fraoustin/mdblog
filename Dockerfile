@@ -1,5 +1,14 @@
-FROM nginx:1.22
+FROM debian:trixie-slim
 LABEL maintainer="fraoustin@gmail.com"
+
+# install nginx + modules
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        nginx-extras \
+        tzdata \
+        ca-certificates \
+    && rm -rf /var/lib/apt/lists/* \
+    && ln -sf /dev/stdout /var/log/nginx/access.log \
+    && ln -sf /dev/stderr /var/log/nginx/error.log
 
 ENV SET_CONTAINER_TIMEZONE=false 
 ENV CONTAINER_TIMEZONE="" 
@@ -15,12 +24,6 @@ RUN mkdir /usr/share/docker-entrypoint.pre
 RUN mkdir /usr/share/docker-entrypoint.post
 COPY ./src/00_init.sh /usr/share/docker-entrypoint.pre/00_init.sh
 RUN chmod +x -R /usr/share/docker-entrypoint.pre
-
-# install extra nginx
-RUN apt-get update && apt-get install -y \
-#        apache2-utils \
-        nginx-extras \
-    && rm -rf /var/lib/apt/lists/* 
 
 COPY ./src/default.conf /etc/nginx/conf.d/default.conf
 RUN rm /etc/nginx/sites-enabled/default
